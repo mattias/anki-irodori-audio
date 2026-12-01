@@ -431,7 +431,7 @@ class SetupDialog(QDialog):
             "  1. Gets uv, a Python package manager (github.com/astral-sh/uv)\n"
             "  2. Downloads the server code (github.com/Aratako/Irodori-TTS-Server)\n"
             "  3. Installs Python packages including PyTorch, about 5 GB\n"
-            "  4. Installs ffmpeg and the six bundled voices\n"
+            "  4. Installs ffmpeg and the two bundled voices\n"
             "  5. Starts the server and downloads the voice model (huggingface.co, about 3 GB)\n\n"
             f"Install folder: {self.root}\nYou need about 10 GB of free disk space and a few minutes.\n{gpu}\n\n"
             "You can cancel and run it again later; it continues where it stopped."

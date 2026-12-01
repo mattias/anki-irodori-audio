@@ -9,7 +9,7 @@ Tested with the Kiku note type (fields `Sentence` and `SentenceAudio`), Anki 26.
 ## What it does
 
 - Menu in the card browser: **Cards > Generate Sentence Audio (Irodori)**.
-- Six voices (3 female, 3 male) and seven emotions: neutral, happy, sad, angry, scared, whisper, joking.
+- One female and one male voice, and seven emotions: neutral, happy, sad, angry, scared, whisper, joking.
 - Voice and emotion are chosen by simple rules from the sentence (speech style such as 俺, ぼく, だぜ, わよ; keywords; punctuation). No AI model besides the TTS is needed. When unsure it uses neutral and a pseudo-random voice.
 - Installs, starts and stops the voice server for you (Windows, Linux, macOS), with a guided setup the first time.
 - Safe by default: notes with recorded audio are skipped, your `Sentence` field is never changed, old audio files are kept, and a whole run can be undone with *Edit > Undo*. Nothing changes if the server is down.
@@ -34,7 +34,7 @@ Everything goes into one folder (Windows: `%LOCALAPPDATA%\IrodoriAudio`, Linux: 
 1. [uv](https://github.com/astral-sh/uv), a Python package manager (skipped if you already have it).
 2. The [Irodori-TTS-Server](https://github.com/Aratako/Irodori-TTS-Server) code, a fixed tested version.
 3. Python and the server's packages including PyTorch, about 5 GB. With an NVIDIA GPU it installs the CUDA version, otherwise the CPU version.
-4. ffmpeg (needed for mp3), unless you already have it, and the six voice files from the add-on.
+4. ffmpeg (needed for mp3), unless you already have it, and the two voice files from the add-on.
 5. The voice model [Irodori-TTS-v4-Small](https://huggingface.co/Aratako/Irodori-TTS-v4-Small), about 3 GB, into the Hugging Face cache (`.cache/huggingface` in your home folder).
 
 The server listens only on `127.0.0.1`, so other computers cannot reach it. All sentence text stays on your computer.
@@ -63,7 +63,7 @@ Settings are in *Tools > Add-ons > Irodori Audio > Config*: field names, audio f
 
 ## Advanced: run the server yourself
 
-If you already run an Irodori-TTS server, or prefer to set it up by hand, the add-on uses any server that answers at `SERVER_URL` and does not start its own. The server must have the six voice files (`female_calm`, `female_bright`, `female_cool`, `male_calm`, `male_young`, `male_deep`) in its `voices` folder; they are in [`addon/irodori_audio/voices`](addon/irodori_audio/voices).
+If you already run an Irodori-TTS server, or prefer to set it up by hand, the add-on uses any server that answers at `SERVER_URL` and does not start its own. The server must have the two voice files (`female_calm` and `male_calm`) in its `voices` folder; they are in [`addon/irodori_audio/voices`](addon/irodori_audio/voices).
 
 You need git, [uv](https://docs.astral.sh/uv/) and ffmpeg (on Windows: `winget install --id Git.Git -e`, `winget install --id astral-sh.uv -e`, `winget install --id Gyan.FFmpeg -e`, then open a new PowerShell). Then:
 
