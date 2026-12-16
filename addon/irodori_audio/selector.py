@@ -51,6 +51,7 @@ def rule_emotion(text):
 
 def pick_voice(voices, gender, emotion, key):
     pool = [k for k, v in voices.items() if gender is None or v["gender"] == gender]
+    pool = pool or list(voices)  # no voice of that gender in the config: use the ones there are
     return pool[_hash(key + "v") % len(pool)]
 
 

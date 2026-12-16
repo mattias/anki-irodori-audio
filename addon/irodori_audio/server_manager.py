@@ -322,6 +322,16 @@ def install_voices(paths, voices_src, log):
     log(f"Installed {count} voice files.")
 
 
+def add_missing_voices(root, voices_src):
+    """Copy bundled voices that an installed server lacks (an update can add or rename voices). Never overwrites."""
+    dest = os.path.join(Paths(root).server, "voices")
+    os.makedirs(dest, exist_ok=True)
+    for name in os.listdir(voices_src):
+        target = os.path.join(dest, name)
+        if name.lower().endswith(".wav") and not os.path.exists(target):
+            shutil.copy2(os.path.join(voices_src, name), target)
+
+
 def install(root, voices_src, log, cancelled, step, extra=None):
     """One-time setup. step(n, total, label) reports progress. Safe to run again after a failure."""
     paths = Paths(root)

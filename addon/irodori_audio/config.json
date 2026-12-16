@@ -11,20 +11,21 @@
   "AUDIO_FORMAT": "mp3",
   "SEED": 7,
   "OVERWRITE": false,
+  "REVIEW_SHORTCUT": "Ctrl+Shift+V",
   "TAG": "irodori",
   "TIMEOUT_SECONDS": 120,
   "RETRIES": 2,
   "MAX_SECONDS_PER_CHAR": 0.18,
   "MAX_SECONDS_BASE": 0.6,
   "VOICES": {
-    "female_calm": {
+    "female": {
       "gender": "f",
-      "voice": "female_calm",
+      "voice": "female",
       "caption": "落ち着いた、近い距離感の女性話者"
     },
-    "male_calm": {
+    "male": {
       "gender": "m",
-      "voice": "male_calm",
+      "voice": "male",
       "caption": "落ち着いた、近い距離感の男性話者"
     }
   },

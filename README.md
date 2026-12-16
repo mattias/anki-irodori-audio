@@ -9,6 +9,7 @@ Tested with the Kiku note type (fields `Sentence` and `SentenceAudio`), Anki 26.
 ## What it does
 
 - Menu in the card browser: **Cards > Generate Sentence Audio (Irodori)**.
+- While reviewing, **Ctrl+Shift+V** (or *More > New sentence audio (Irodori)*) makes new audio for the card on screen. It replaces whatever is in `SentenceAudio`, also recorded audio; *Edit > Undo* brings it back. Press again for another take.
 - One female and one male voice, and seven emotions: neutral, happy, sad, angry, scared, whisper, joking.
 - Voice and emotion are chosen by simple rules from the sentence (speech style such as 俺, ぼく, だぜ, わよ; keywords; punctuation). No AI model besides the TTS is needed. When unsure it uses neutral and a pseudo-random voice.
 - Installs, starts and stops the voice server for you (Windows, Linux, macOS), with a guided setup the first time.
@@ -63,7 +64,7 @@ Settings are in *Tools > Add-ons > Irodori Audio > Config*: field names, audio f
 
 ## Advanced: run the server yourself
 
-If you already run an Irodori-TTS server, or prefer to set it up by hand, the add-on uses any server that answers at `SERVER_URL` and does not start its own. The server must have the two voice files (`female_calm` and `male_calm`) in its `voices` folder; they are in [`addon/irodori_audio/voices`](addon/irodori_audio/voices).
+If you already run an Irodori-TTS server, or prefer to set it up by hand, the add-on uses any server that answers at `SERVER_URL` and does not start its own. The server must have the two voice files (`female` and `male`) in its `voices` folder; they are in [`addon/irodori_audio/voices`](addon/irodori_audio/voices).
 
 You need git, [uv](https://docs.astral.sh/uv/) and ffmpeg (on Windows: `winget install --id Git.Git -e`, `winget install --id astral-sh.uv -e`, `winget install --id Gyan.FFmpeg -e`, then open a new PowerShell). Then:
 

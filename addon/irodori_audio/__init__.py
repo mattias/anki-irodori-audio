@@ -238,6 +238,112 @@ def run_irodori(browser):
     ).run_in_background()
 
 
+# ---- Reviewer: replace the audio of the current card with one button ----
+
+
+def replace_current_audio(reviewer=None):
+    """Make new Irodori audio for the card on screen and put it in SentenceAudio, whatever was there before."""
+    global _busy, _review_busy
+    reviewer = reviewer or mw.reviewer
+    card = getattr(reviewer, "card", None)
+    if card is None:
+        return
+    c = cfg()
+    note = card.note()
+    if c["SOURCE_FIELD"] not in note or c["TARGET_FIELD"] not in note:
+        tooltip(f"This note type has no {c['SOURCE_FIELD']} / {c['TARGET_FIELD']} field.")
+        return
+    text = clean_html(note[c["SOURCE_FIELD"]])
+    if not text:
+        tooltip("The sentence is empty.")
+        return
+    if _review_busy:
+        tooltip("Irodori is already working on a card.")
+        return
+    if not server_ok(c):
+        if not can_manage(c) or not sm.is_installed(server_root(c)):
+            showWarning(f"The Irodori server is not responding at {c['SERVER_URL']}. Nothing was changed.")
+            return
+        start_server_op(mw, c, then=lambda: replace_current_audio(reviewer))
+        return
+
+    nid = note.id
+    # a second press on the same card gives another take: new seed, new file name
+    again = f"irodori_{nid}_" in (note[c["TARGET_FIELD"]] or "")
+    run = dict(c)
+    if again:
+        run["SEED"] = int(time.time()) % 100000
+    media_dir = mw.col.media.dir()
+    ext = c["AUDIO_FORMAT"]
+    _busy += 1
+    _review_busy = True
+    touch()
+
+    def work(_col):
+        try:
+            plan = selector.make_plan(run, text, str(nid))
+            data = synthesize(run, plan)
+            safe = re.sub(r"[^\w]", "", unicodedata.normalize("NFKC", text)).lower()[:20]
+            filename = f"irodori_{nid}_{safe}.{ext}"
+            if again or os.path.exists(os.path.join(media_dir, filename)):
+                filename = f"irodori_{nid}_{safe}_{int(time.time())}.{ext}"
+            with open(os.path.join(media_dir, filename), "wb") as f:
+                f.write(data)
+            return filename
+        finally:
+            touch()
+
+    def release():
+        global _busy, _review_busy
+        _busy -= 1
+        _review_busy = False
+
+    def on_audio(filename):
+        def write(col):
+            n = col.get_note(nid)
+            n[c["TARGET_FIELD"]] = f"[sound:{filename}]"
+            if c["TAG"]:
+                n.add_tag(c["TAG"])
+            return col.update_note(n)
+
+        def finished(_changes):
+            release()
+            if mw.reviewer.card is None or mw.reviewer.card.nid != nid:
+                return
+            try:
+                mw.reviewer._redraw_current_card()  # reloads the card and replays its audio
+            except AttributeError:
+                mw.reviewer.card.load()
+                mw.reviewer._showAnswer() if mw.reviewer.state == "answer" else mw.reviewer._showQuestion()
+
+        CollectionOp(mw, write).success(finished).failure(lambda e: (release(), showWarning(str(e)))).run_in_background()
+
+    def on_failure(err):
+        release()
+        showWarning(f"Irodori audio failed: {err}")
+
+    QueryOp(parent=mw, op=work, success=on_audio).failure(on_failure).with_progress(
+        "Making new audio with Irodori..."
+    ).run_in_background()
+
+
+_review_busy = False
+
+
+def add_review_menu(reviewer, menu):
+    action = menu.addAction("New sentence audio (Irodori)")
+    key = cfg().get("REVIEW_SHORTCUT") or ""
+    if key:
+        action.setShortcut(key)
+    qconnect(action.triggered, lambda: replace_current_audio(reviewer))
+
+
+def add_review_shortcut(state, shortcuts):
+    key = cfg().get("REVIEW_SHORTCUT")
+    if state == "review" and key:
+        shortcuts.append((key, replace_current_audio))
+
+
 def setup_menu(browser):
     action = QAction("Generate Sentence Audio (Irodori)", browser)
     action.triggered.connect(lambda: run_irodori(browser))
@@ -597,12 +703,17 @@ def setup_main_menu():
 
 def on_profile_open():
     start_idle_timer()
+    c = cfg()
+    if can_manage(c) and sm.is_installed(server_root(c)):
+        sm.add_missing_voices(server_root(c), voices_src())
     auto_start()
     QTimer.singleShot(2000, welcome)
 
 
 setup_main_menu()
 gui_hooks.browser_will_show.append(setup_menu)
+gui_hooks.reviewer_will_show_context_menu.append(add_review_menu)
+gui_hooks.state_shortcuts_will_change.append(add_review_shortcut)
 gui_hooks.profile_did_open.append(on_profile_open)
 gui_hooks.profile_will_close.append(stop_server)
 atexit.register(stop_server)

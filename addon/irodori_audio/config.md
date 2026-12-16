@@ -11,6 +11,7 @@ Use it from the card browser: select notes, then *Cards > Generate Sentence Audi
 - `SOURCE_FIELD` / `TARGET_FIELD`: field names (default `Sentence` / `SentenceAudio`).
 - `AUDIO_FORMAT`: `mp3` (needs ffmpeg, which the setup installs) or `wav`.
 - `OVERWRITE`: replace audio made earlier by this add-on. Default `false`. Other audio, such as recordings, is never replaced.
+- `REVIEW_SHORTCUT`: key that makes new audio for the card you are reviewing (also in the reviewer's *More* menu as *New sentence audio (Irodori)*). It replaces whatever is in `TARGET_FIELD`, even recorded audio; *Edit > Undo* brings it back. Press it again for another take. Default `Ctrl+Shift+V`, empty = off.
 - `TAG`: tag added to notes that get audio. Empty string = no tag.
 - `SEED`: base random seed. `RETRIES`, `MAX_SECONDS_PER_CHAR`, `MAX_SECONDS_BASE`: a clip much longer than its text (a stray cry after the sentence) is regenerated with another seed.
 - `VOICES`: voice id on the server, gender and caption. `EMOTION_CAPTIONS` and `EMOTION_TEXT_WRAP`: how each emotion is requested.
